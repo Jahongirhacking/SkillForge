@@ -5,9 +5,11 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { Attendance } from '../../attendance/entities/attendance.entity.js';
 import { User } from '../../users/entities/user.entity.js';
 import { Workshop } from '../../workshops/entities/workshops.entity.js';
 
@@ -23,7 +25,7 @@ export class Enrollment {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column()
+  @Column({ type: 'varchar' })
   studentId: string;
 
   @ManyToOne(() => User, (student) => student.enrollments, {
@@ -32,7 +34,7 @@ export class Enrollment {
   @JoinColumn({ name: 'studentId' })
   student: Relation<User>;
 
-  @Column()
+  @Column({ type: 'varchar' })
   workshopId: string;
 
   @ManyToOne(() => Workshop, (workshop) => workshop.enrollments, {
@@ -40,6 +42,9 @@ export class Enrollment {
   })
   @JoinColumn({ name: 'workshopId' })
   workshop: Relation<Workshop>;
+
+  @OneToMany(() => Attendance, (attendance) => attendance.enrollment)
+  attendance: Relation<Attendance>;
 
   @Column({
     type: 'enum',

@@ -8,5 +8,6 @@ import { WorkshopsService } from './workshops.service.js';
   controllers: [WorkshopsController],
   providers: [WorkshopsService],
   imports: [TypeOrmModule.forFeature([Workshop])],
+  exports: [TypeOrmModule],
 })
 export class WorkshopsModule {}

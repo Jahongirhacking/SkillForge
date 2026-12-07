@@ -5,8 +5,10 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
+import { Attendance } from '../../attendance/entities/attendance.entity.js';
 import { Workshop } from '../../workshops/entities/workshops.entity.js';
 
 @Entity('sessions')
@@ -14,7 +16,7 @@ export class Session {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column()
+  @Column({ type: 'uuid' })
   workshopId: string;
 
   @ManyToOne(() => Workshop, (workshop) => workshop.sessions, {
@@ -23,10 +25,13 @@ export class Session {
   @JoinColumn({ name: 'workshopId' })
   workshop: Relation<Workshop>;
 
-  @Column()
+  @OneToMany(() => Attendance, (attendance) => attendance.enrollment)
+  attendance: Relation<Attendance>;
+
+  @Column({ type: 'varchar' })
   title: string;
 
-  @Column()
+  @Column({ type: 'varchar' })
   description: string;
 
   @Column({ type: 'timestamptz' })
@@ -35,7 +40,7 @@ export class Session {
   @Column({ type: 'timestamptz' })
   endAt: Date;
 
-  @Column()
+  @Column({ type: 'varchar' })
   location: string;
 
   @CreateDateColumn()

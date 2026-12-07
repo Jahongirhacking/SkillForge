@@ -1,5 +1,6 @@
 import type { Relation } from 'typeorm';
 import {
+  Check,
   Column,
   CreateDateColumn,
   DeleteDateColumn,
@@ -26,6 +27,7 @@ export enum WorkshopStatus {
 }
 
 @Entity('workshops')
+@Check(`price > 0`)
 export class Workshop {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -34,6 +36,7 @@ export class Workshop {
   instructorId: string;
 
   @ManyToOne(() => User, (instructor) => instructor.workshops, {
+    nullable: false,
     onDelete: 'CASCADE',
   })
   @JoinColumn({ name: 'instructorId' })
@@ -48,13 +51,13 @@ export class Workshop {
   @JoinColumn({ name: 'categoryId' })
   category: Relation<Category>;
 
-  @Column()
+  @Column({ type: 'varchar' })
   title: string;
 
-  @Column({ unique: true })
+  @Column({ type: 'varchar', unique: true })
   slug: string;
 
-  @Column()
+  @Column({ type: 'varchar' })
   description: string;
 
   @Column({ type: 'numeric' })

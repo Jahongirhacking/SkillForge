@@ -1,5 +1,6 @@
 import type { Relation } from 'typeorm';
 import {
+  Check,
   Column,
   CreateDateColumn,
   Entity,
@@ -12,18 +13,19 @@ import { User } from '../../users/entities/user.entity.js';
 import { Workshop } from '../../workshops/entities/workshops.entity.js';
 
 @Entity('reviews')
+@Check(`rating >= 1 AND rating <=5`)
 export class Review {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column()
+  @Column({ type: 'uuid' })
   studentId: string;
 
   @ManyToOne(() => User, (student) => student.reviews, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'studentId' })
   student: Relation<User>;
 
-  @Column()
+  @Column({ type: 'uuid' })
   workshopId: string;
 
   @ManyToOne(() => Workshop, (workshop) => workshop.reviews, {
@@ -32,10 +34,10 @@ export class Review {
   @JoinColumn({ name: 'workshopId' })
   workshop: Relation<Workshop>;
 
-  @Column()
+  @Column({ type: 'int' })
   rating: number;
 
-  @Column()
+  @Column({ type: 'varchar' })
   comment: string;
 
   @CreateDateColumn()

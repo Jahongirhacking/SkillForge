@@ -6,6 +6,8 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
+import { Enrollment } from '../../enrollments/entities/enrollment.entity.js';
+import { Session } from '../../sessions/entities/session.entity.js';
 import { User } from '../../users/entities/user.entity.js';
 
 export enum AttendanceStatus {
@@ -20,11 +22,21 @@ export class Attendance {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column()
+  @Column({ type: 'uuid' })
   enrollmentId: string;
 
-  @Column()
+  @ManyToOne(() => Enrollment, (enrollment) => enrollment, {
+    onDelete: 'SET NULL',
+  })
+  @JoinColumn({ name: 'enrollmentId' })
+  enrollment: Relation<Enrollment>;
+
+  @Column({ type: 'uuid' })
   sessionId: string;
+
+  @ManyToOne(() => Session, (session) => session.attendance)
+  @JoinColumn({ name: 'sessionId' })
+  session: Relation<Session>;
 
   @Column({ type: 'enum', enum: AttendanceStatus })
   status: AttendanceStatus;
@@ -32,7 +44,7 @@ export class Attendance {
   @Column({ type: 'timestamptz' })
   markedAt: Date;
 
-  @Column({ nullable: true })
+  @Column({ type: 'uuid', nullable: true })
   markedById: string;
 
   @ManyToOne(() => User, (instructor) => instructor.attendance, {

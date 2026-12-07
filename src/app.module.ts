@@ -10,6 +10,8 @@ import { SessionsModule } from './sessions/sessions.module.js';
 import { TagsModule } from './tags/tags.module.js';
 import { UsersModule } from './users/users.module.js';
 import { WorkshopsModule } from './workshops/workshops.module.js';
+import { WaitlistModule } from './waitlist/waitlist.module.js';
+import { AdminModule } from './admin/admin.module.js';
 
 @Module({
   imports: [
@@ -40,6 +42,8 @@ import { WorkshopsModule } from './workshops/workshops.module.js';
     AttendanceModule,
     ReviewsModule,
     AuthModule,
+    WaitlistModule,
+    AdminModule,
   ],
 })
 export class AppModule {}
