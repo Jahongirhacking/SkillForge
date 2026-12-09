@@ -20,6 +20,7 @@ import { RolesGuard } from '../common/guards/roles.guard.js';
 import type { ICurrentUser } from '../common/interfaces/current-user.interface.js';
 import type { PaginatedQuery } from '../common/interfaces/pagination-query.interface.js';
 import { PaginationPipe } from '../common/pipe/pagination.pipe.js';
+import { CreateSessionDto } from '../sessions/dto/create-session.dto.js';
 import { UserRole } from '../users/entities/user.entity.js';
 import { CreateWorkshopDto } from './dto/create-workshop.dto.js';
 import { UpdateWorkshopDto } from './dto/update-workshop.dto.js';
@@ -89,5 +90,21 @@ export class WorkshopsController {
     @Param('id', ParseUUIDPipe) workshopId: string,
   ) {
     return this.workshopsService.cancelWorkshop(user, workshopId);
+  }
+
+  @Get(':id/sessions')
+  getWorkshopSessions(@Param('id', ParseUUIDPipe) id: string) {
+    return this.workshopsService.getWorkshopSessions(id);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Post(':id/sessions')
+  @Roles(UserRole.INSTRUCTOR)
+  createWorkshopSession(
+    @CurrentUser('id') instructorId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: CreateSessionDto,
+  ) {
+    return this.workshopsService.createWorkshopSession(instructorId, id, body);
   }
 }

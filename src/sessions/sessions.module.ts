@@ -8,5 +8,6 @@ import { SessionsService } from './sessions.service.js';
   controllers: [SessionsController],
   providers: [SessionsService],
   imports: [TypeOrmModule.forFeature([Session])],
+  exports: [TypeOrmModule],
 })
 export class SessionsModule {}

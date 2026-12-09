@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
   ILike,
@@ -10,6 +15,8 @@ import {
 import { WorkshopQueryDto } from '../admin/dto/workshop-query.dto.js';
 import { ICurrentUser } from '../common/interfaces/current-user.interface.js';
 import type { PaginatedQuery } from '../common/interfaces/pagination-query.interface.js';
+import { CreateSessionDto } from '../sessions/dto/create-session.dto.js';
+import { Session } from '../sessions/entities/session.entity.js';
 import { Tag } from '../tags/entities/tag.entity.js';
 import { UserRole } from '../users/entities/user.entity.js';
 import { CreateWorkshopDto } from './dto/create-workshop.dto.js';
@@ -23,6 +30,8 @@ export class WorkshopsService {
     private readonly workshopRepo: Repository<Workshop>,
     @InjectRepository(Tag)
     private readonly tagRepo: Repository<Tag>,
+    @InjectRepository(Session)
+    private readonly sessionRepo: Repository<Session>,
   ) {}
 
   async getWorkshops(workshopQueryDto: PaginatedQuery<WorkshopQueryDto>) {
@@ -62,24 +71,27 @@ export class WorkshopsService {
   }
 
   async getWorkshopById(id: string) {
-    const workshop = await this.workshopRepo.findOneBy({ id });
+    const workshop = await this.workshopRepo.findOne({
+      where: { id },
+      relations: { instructor: true },
+      select: { instructor: { fullName: true, email: true } },
+    });
     if (!workshop) throw new NotFoundException('workshop not found');
     return workshop;
   }
 
   async createWorkshop(userId: string, createWorkshopDto: CreateWorkshopDto) {
+    if (await this.workshopRepo.findOneBy({ title: createWorkshopDto.title }))
+      throw new ConflictException('The same title already exists');
     const { tagIds, sessions, ...workshopDto } = createWorkshopDto;
-
     const tags = tagIds?.length
       ? await this.tagRepo.findBy({
           id: In(tagIds),
         })
       : [];
-
     if (tags.length !== (tagIds?.length ?? 0)) {
       throw new NotFoundException('Some tags were not found');
     }
-
     const workshop = this.workshopRepo.create({
       ...workshopDto,
       sessions,
@@ -139,5 +151,49 @@ export class WorkshopsService {
       ...workshop,
       status: WorkshopStatus.CANCELLED,
     });
+  }
+
+  async getWorkshopSessions(workshopId: string) {
+    const workshop = await this.workshopRepo.findOne({
+      where: { id: workshopId },
+      relations: { sessions: true },
+      select: { sessions: true },
+    });
+    if (!workshop) throw new NotFoundException('workshop not found');
+    return workshop.sessions;
+  }
+
+  async createWorkshopSession(
+    instructorId: string,
+    workshopId: string,
+    createSessionDto: CreateSessionDto,
+  ) {
+    const workshop = await this.workshopRepo.findOne({
+      where: { id: workshopId },
+    });
+    if (!workshop || workshop.instructorId !== instructorId)
+      throw new NotFoundException('workshop not found');
+    const startAt = new Date(createSessionDto.startAt);
+    const endAt = new Date(createSessionDto.endAt);
+    if (startAt >= endAt) {
+      throw new BadRequestException(
+        'Session start time must be before end time',
+      );
+    }
+    const conflict = await this.sessionRepo
+      .createQueryBuilder('session')
+      .where('session.startAt < :endAt', { endAt })
+      .andWhere('session.endAt > :startAt', { startAt })
+      .getOne();
+    if (conflict) {
+      throw new BadRequestException(
+        'Session time conflicts with another session',
+      );
+    }
+    const session = this.sessionRepo.create({
+      ...createSessionDto,
+      workshopId,
+    });
+    return await this.sessionRepo.save(session);
   }
 }
