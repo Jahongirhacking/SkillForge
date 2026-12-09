@@ -1,4 +1,5 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { ResponseInterceptor } from './common/interceptors/response.interceptor.js';
 
 export const appSetup = (app: INestApplication) => {
   app.useGlobalPipes(
@@ -8,4 +9,5 @@ export const appSetup = (app: INestApplication) => {
       forbidNonWhitelisted: true,
     }),
   );
+  app.useGlobalInterceptors(new ResponseInterceptor());
 };

@@ -31,14 +31,14 @@ export class Session {
   @Column({ type: 'varchar' })
   title: string;
 
-  @Column({ type: 'varchar' })
-  description: string;
+  @Column({ type: 'varchar', nullable: true })
+  description: string | null;
 
   @Column({ type: 'timestamptz' })
-  startAt: Date;
+  startAt: string;
 
   @Column({ type: 'timestamptz' })
-  endAt: Date;
+  endAt: string;
 
   @Column({ type: 'varchar' })
   location: string;

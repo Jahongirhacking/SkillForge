@@ -1,5 +1,7 @@
 import type { Relation } from 'typeorm';
 import {
+  BeforeInsert,
+  BeforeUpdate,
   Check,
   Column,
   CreateDateColumn,
@@ -13,6 +15,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { Category } from '../../categories/entities/category.entity.js';
+import { generateSlug } from '../../common/utils/generate-slug.util.js';
 import { Enrollment } from '../../enrollments/entities/enrollment.entity.js';
 import { Review } from '../../reviews/entities/review.entity.js';
 import { Session } from '../../sessions/entities/session.entity.js';
@@ -57,10 +60,21 @@ export class Workshop {
   @Column({ type: 'varchar', unique: true })
   slug: string;
 
+  @BeforeInsert()
+  @BeforeUpdate()
+  generateSlug() {
+    if (this.title) {
+      this.slug = generateSlug(this.title);
+    }
+  }
+
   @Column({ type: 'varchar' })
   description: string;
 
-  @Column({ type: 'numeric' })
+  @Column({
+    type: 'numeric',
+    transformer: { from: (value) => Number(value), to: (value) => value },
+  })
   price: number;
 
   @Column({ type: 'int' })
@@ -84,8 +98,10 @@ export class Workshop {
   @ManyToMany(() => Tag, (tag) => tag.workshops)
   tags: Relation<Tag>[];
 
-  @OneToMany(() => Session, (session) => session.workshop)
-  sessions: Relation<Session>[];
+  @OneToMany(() => Session, (session) => session.workshop, {
+    cascade: ['insert'],
+  })
+  sessions: Session[];
 
   @OneToMany(() => Enrollment, (enrollment) => enrollment.workshop)
   enrollments: Relation<Enrollment>[];

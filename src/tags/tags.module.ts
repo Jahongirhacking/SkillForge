@@ -8,5 +8,6 @@ import { TagsService } from './tags.service.js';
   controllers: [TagsController],
   providers: [TagsService],
   imports: [TypeOrmModule.forFeature([Tag])],
+  exports: [TypeOrmModule],
 })
 export class TagsModule {}
