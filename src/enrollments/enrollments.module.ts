@@ -8,5 +8,6 @@ import { Enrollment } from './entities/enrollment.entity.js';
   controllers: [EnrollmentsController],
   providers: [EnrollmentsService],
   imports: [TypeOrmModule.forFeature([Enrollment])],
+  exports: [TypeOrmModule],
 })
 export class EnrollmentsModule {}

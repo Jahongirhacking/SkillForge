@@ -56,8 +56,8 @@ export class Enrollment {
   @Column({ type: 'timestamptz' })
   enrolledAt: Date;
 
-  @Column({ type: 'timestamptz' })
-  cancelledAt: Date;
+  @Column({ type: 'timestamptz', nullable: true })
+  cancelledAt: Date | null;
 
   @CreateDateColumn()
   createdAt: Date;
