@@ -30,13 +30,14 @@ export class AuthService {
   }
 
   async validate(email: string, password: string): Promise<ICurrentUser> {
-    const user = await this.userRepo.findOneBy({ email });
+    const user = await this.userRepo.findOneBy({ email: email.toLowerCase() });
     if (!user || !(await bcrypt.compare(password, user.passwordHash)))
       throw new UnauthorizedException('No matching Email/Password');
     return {
       id: user.id,
       email: user.email,
       role: user.role,
+      status: user.status,
     };
   }
 

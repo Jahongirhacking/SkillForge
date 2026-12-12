@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
+  DataSource,
   ILike,
   In,
   LessThanOrEqual,
@@ -15,6 +16,10 @@ import {
 import { WorkshopQueryDto } from '../admin/dto/workshop-query.dto.js';
 import { ICurrentUser } from '../common/interfaces/current-user.interface.js';
 import type { PaginatedQuery } from '../common/interfaces/pagination-query.interface.js';
+import {
+  Enrollment,
+  EnrollmentStatus,
+} from '../enrollments/entities/enrollment.entity.js';
 import { CreateSessionDto } from '../sessions/dto/create-session.dto.js';
 import { Session } from '../sessions/entities/session.entity.js';
 import { Tag } from '../tags/entities/tag.entity.js';
@@ -26,12 +31,15 @@ import { Workshop, WorkshopStatus } from './entities/workshops.entity.js';
 @Injectable()
 export class WorkshopsService {
   constructor(
+    private readonly dataSource: DataSource,
     @InjectRepository(Workshop)
     private readonly workshopRepo: Repository<Workshop>,
     @InjectRepository(Tag)
     private readonly tagRepo: Repository<Tag>,
     @InjectRepository(Session)
     private readonly sessionRepo: Repository<Session>,
+    @InjectRepository(Enrollment)
+    private readonly enrollmentRepo: Repository<Enrollment>,
   ) {}
 
   async getWorkshops(workshopQueryDto: PaginatedQuery<WorkshopQueryDto>) {
@@ -195,5 +203,38 @@ export class WorkshopsService {
       workshopId,
     });
     return await this.sessionRepo.save(session);
+  }
+
+  async enrollWorkshop(userId: ICurrentUser['id'], workshopId: string) {
+    return this.dataSource.transaction(async (manager) => {
+      const workshop = await manager.findOne(Workshop, {
+        where: { id: workshopId },
+      });
+      if (!workshop) throw new NotFoundException('workshop not found');
+      if (workshop.status !== WorkshopStatus.PUBLISHED)
+        throw new BadRequestException('workshop is not published');
+      const studentsCount = await manager.count(Enrollment, {
+        where: { workshopId },
+      });
+      if (studentsCount >= workshop.capacity)
+        throw new ConflictException('workshop capacity is full');
+      if (
+        await manager.count(Enrollment, {
+          where: {
+            workshopId,
+            studentId: userId,
+            status: In([EnrollmentStatus.PENDING, EnrollmentStatus.CONFIRMED]),
+          },
+        })
+      )
+        throw new ConflictException('you already enrolled');
+      const enrollment = manager.create(Enrollment, {
+        studentId: userId,
+        workshopId,
+        status: EnrollmentStatus.CONFIRMED,
+        enrolledAt: new Date(),
+      });
+      return await manager.save(enrollment);
+    });
   }
 }
