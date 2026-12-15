@@ -81,8 +81,11 @@ export class WorkshopsService {
   async getWorkshopById(id: string) {
     const workshop = await this.workshopRepo.findOne({
       where: { id },
-      relations: { instructor: true },
-      select: { instructor: { fullName: true, email: true } },
+      relations: { instructor: true, enrollments: true },
+      select: {
+        instructor: { fullName: true, email: true },
+        enrollments: true,
+      },
     });
     if (!workshop) throw new NotFoundException('workshop not found');
     return workshop;
@@ -236,5 +239,12 @@ export class WorkshopsService {
       });
       return await manager.save(enrollment);
     });
+  }
+
+  async getEnrollments(userId: ICurrentUser['id'], workshopId: string) {
+    const workshop = await this.workshopRepo.findOneBy({ id: workshopId });
+    if (!workshop || workshop.instructorId !== userId)
+      throw new NotFoundException('workshop not found');
+    return await this.enrollmentRepo.findBy({ workshopId });
   }
 }

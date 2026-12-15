@@ -117,4 +117,14 @@ export class WorkshopsController {
   ) {
     return this.workshopsService.enrollWorkshop(userId, workshopId);
   }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Get(':id/enrollments')
+  @Roles(UserRole.ADMIN, UserRole.INSTRUCTOR)
+  getEnrollments(
+    @CurrentUser('id') userId: ICurrentUser['id'],
+    @Param('id', ParseUUIDPipe) workshopId: string,
+  ) {
+    return this.workshopsService.enrollWorkshop(userId, workshopId);
+  }
 }
