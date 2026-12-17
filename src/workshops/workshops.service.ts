@@ -81,10 +81,15 @@ export class WorkshopsService {
   async getWorkshopById(id: string) {
     const workshop = await this.workshopRepo.findOne({
       where: { id },
-      relations: { instructor: true, enrollments: true },
+      relations: { instructor: true, enrollments: { student: true } },
       select: {
         instructor: { fullName: true, email: true },
-        enrollments: true,
+        enrollments: {
+          id: true,
+          student: { email: true, fullName: true, id: true },
+          enrolledAt: true,
+          cancelledAt: true,
+        },
       },
     });
     if (!workshop) throw new NotFoundException('workshop not found');

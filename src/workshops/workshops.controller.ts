@@ -125,6 +125,6 @@ export class WorkshopsController {
     @CurrentUser('id') userId: ICurrentUser['id'],
     @Param('id', ParseUUIDPipe) workshopId: string,
   ) {
-    return this.workshopsService.enrollWorkshop(userId, workshopId);
+    return this.workshopsService.getEnrollments(userId, workshopId);
   }
 }

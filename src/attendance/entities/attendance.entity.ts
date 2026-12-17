@@ -1,6 +1,7 @@
 import type { Relation } from 'typeorm';
 import {
   Column,
+  CreateDateColumn,
   Entity,
   JoinColumn,
   ManyToOne,
@@ -41,7 +42,7 @@ export class Attendance {
   @Column({ type: 'enum', enum: AttendanceStatus })
   status: AttendanceStatus;
 
-  @Column({ type: 'timestamptz' })
+  @CreateDateColumn()
   markedAt: Date;
 
   @Column({ type: 'uuid', nullable: true })

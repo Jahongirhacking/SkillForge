@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { Attendance } from '../attendance/entities/attendance.entity.js';
 import { ICurrentUser } from '../common/interfaces/current-user.interface.js';
 import { UserRole } from '../users/entities/user.entity.js';
 import { Enrollment, EnrollmentStatus } from './entities/enrollment.entity.js';
@@ -14,6 +15,8 @@ export class EnrollmentsService {
   constructor(
     @InjectRepository(Enrollment)
     private readonly enrollmentRepo: Repository<Enrollment>,
+    @InjectRepository(Attendance)
+    private readonly attendanceRepo: Repository<Attendance>,
   ) {}
 
   async cancelEnrollment(userId: string, enrollmentId: string) {
@@ -43,5 +46,14 @@ export class EnrollmentsService {
     )
       throw new NotFoundException('enrollment not found');
     return enrollment;
+  }
+
+  async getAttendance(user: ICurrentUser, enrollmentId: string) {
+    const enrollment = await this.enrollmentRepo.findOneBy({
+      id: enrollmentId,
+    });
+    if (user.role === UserRole.STUDENT && enrollment?.studentId !== user.id)
+      throw new NotFoundException('attendance not found');
+    return await this.attendanceRepo.find({ where: { enrollmentId } });
   }
 }

@@ -35,4 +35,12 @@ export class EnrollmentsController {
   ) {
     return this.enrollmentsService.getEnrollmentById(user, enrollmentId);
   }
+
+  @Get(':id/attendance')
+  getAttendance(
+    @CurrentUser() user: ICurrentUser,
+    @Param('id', ParseUUIDPipe) enrollmentId: string,
+  ) {
+    return this.enrollmentsService.getAttendance(user, enrollmentId);
+  }
 }

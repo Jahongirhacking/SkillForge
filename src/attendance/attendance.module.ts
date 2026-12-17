@@ -8,5 +8,6 @@ import { Attendance } from './entities/attendance.entity.js';
   controllers: [AttendanceController],
   providers: [AttendanceService],
   imports: [TypeOrmModule.forFeature([Attendance])],
+  exports: [TypeOrmModule],
 })
 export class AttendanceModule {}
